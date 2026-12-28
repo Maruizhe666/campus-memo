@@ -1,4 +1,4 @@
-name: Sync and Deploy Pages
+name: Sync app
 
 on:
   workflow_dispatch:
@@ -9,15 +9,13 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: sync-app
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +25,6 @@ jobs:
           SRC=$(cat source-url.txt)
           curl -L --fail --retry 3 --max-time 300 -o index.html "$SRC"
           ls -lh index.html
-          head -c 120 index.html
 
       - name: Commit app
         run: |
@@ -36,13 +33,3 @@ jobs:
           git add index.html
           git diff --cached --quiet || git commit -m "chore: sync app"
           git push
-
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-
-      - uses: actions/deploy-pages@v4
